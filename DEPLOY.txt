@@ -1,0 +1,40 @@
+GITHUB + SUPABASE + RENDER GUIDE   (Windows PowerShell, inside the project folder)
+
+A) CREATE THE ONLINE DATABASE (Supabase, free)
+   1. https://supabase.com -> sign in -> New project (save the database password; wait ~2 min)
+   2. SQL Editor -> New query -> paste ALL of supabase_setup.sql -> Run  ("Success")
+   3. Project Settings -> API (or "API Keys"):
+        - Project URL            e.g. https://abcdxyz.supabase.co      -> this is SUPABASE_URL
+        - SECRET key (service_role / sb_secret_...)                    -> this is SUPABASE_SERVICE_KEY
+      NEVER use the secret key in the website code or put it on GitHub. Only in environment variables.
+
+B) TEST ON YOUR PC FIRST
+        $env:SUPABASE_URL="https://abcdxyz.supabase.co"
+        $env:SUPABASE_SERVICE_KEY="paste-your-secret-key"
+        py server.py
+   The first line should say "database: supabase @ abcdxyz.supabase.co".
+   Open http://localhost:8000/api/health  ->  {"ok": true, "db": "supabase", "connected": true}
+   (Without those two variables the app silently uses a local SQLite file instead.)
+
+C) PUSH TO GITHUB  (repo: https://github.com/Harsha2139/ETA-PROJ)
+   If the repo is EMPTY:
+        git init
+        git add .
+        git commit -m "Water ML project: pretrained model + Supabase"
+        git branch -M main
+        git remote add origin https://github.com/Harsha2139/ETA-PROJ.git
+        git push -u origin main
+   If the repo ALREADY HAS FILES (README, etc.), run this before the last line:
+        git pull origin main --allow-unrelated-histories
+   .gitignore keeps your CSV, local database and keys out of GitHub.
+   If you trained on your own CSV, make sure js\pretrained_model.js is YOUR new one before committing.
+
+D) DEPLOY ON RENDER
+   1. https://render.com -> sign in with GitHub -> New + -> Web Service -> pick ETA-PROJ
+   2. Runtime Python | Build: pip install -r requirements.txt | Start: python server.py
+   3. Environment -> Add: SUPABASE_URL and SUPABASE_SERVICE_KEY (same values as step B)
+   4. Create Web Service. Then open https://<name>.onrender.com/api/health -> must show "db": "supabase".
+   Free Render sleeps when idle (first load ~30-60 s) but data is safe in Supabase.
+
+Notes: the Pretrained model page works without any database. Very large uploads (tens of MB) may be
+rejected by Supabase's request size limit; typical monthly district tables are far smaller.

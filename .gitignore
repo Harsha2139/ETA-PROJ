@@ -1,0 +1,11 @@
+storage/
+*.db
+*.db-shm
+*.db-wal
+*.migrated
+__pycache__/
+*.pyc
+.venv/
+# your private datasets (remove this line if you WANT to publish the CSV)
+*.csv
+*.CSV
